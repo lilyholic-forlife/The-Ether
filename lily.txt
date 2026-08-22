@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lilyphilia // The Ether BBS</title>
+    <style>
+        /* Reset & Core Y2K BBS Styling */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #050505;
+            color: #d1d1d1;
+            font-family: "Courier New", Courier, monospace;
+            padding: 20px;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* RE-LOAD Intro Screen Overlay */
+        #intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+        .reload-text {
+            color: #ffffff;
+            font-size: 1.8rem;
+            letter-spacing: 8px;
+            margin-bottom: 30px;
+            animation: blink 1.2s infinite;
+        }
+        .enter-btn {
+            background: transparent;
+            border: 1px solid #333;
+            color: #666;
+            font-family: "Courier New", Courier, monospace;
+            padding: 10px 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+        .enter-btn:hover {
+            color: #8fa1b3;
+            border-color: #8fa1b3;
+            background: #0a0a0a;
+        }
+
+        /* Floating Audio Player Widget */
+        .audio-player-container {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #0c0c0c;
+            border: 1px solid #222;
+            padding: 10px;
+            width: 260px;
+            font-size: 0.8rem;
+        }
+        .audio-title {
+            color: #8fa1b3;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        audio {
+            width: 100%;
+            height: 30px;
+            outline: none;
+        }
+        audio::-webkit-media-controls-enclosure {
+            background-color: #111;
+            border-radius: 0;
+        }
+
+        /* Header / Terminal Title */
+        header {
+            border-bottom: 1px dashed #333;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            padding-right: 280px;
+        }
+        h1 {
+            font-size: 1.4rem;
+            color: #ffffff;
+            letter-spacing: 2px;
+            font-weight: normal;
+        }
+        .subtitle {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* Message Board / Feed */
+        #bbs-feed {
+            margin-bottom: 30px;
+            max-height: 550px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        #bbs-feed::-webkit-scrollbar { width: 6px; }
+        #bbs-feed::-webkit-scrollbar-track { background: #0c0c0c; }
+        #bbs-feed::-webkit-scrollbar-thumb { background: #333; }
+
+        .post {
+            background-color: #0c0c0c;
+            border: 1px solid #1a1a1a;
+            padding: 15px;
+            margin-bottom: 15px;
+            animation: fadeIn 0.4s ease-out;
+        }
+        .post-meta {
+            font-size: 0.8rem;
+            color: #555;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .username {
+            color: #8fa1b3;
+            font-weight: bold;
+        }
+        .post-text {
+            font-size: 0.95rem;
+            color: #b8b8b8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* Post Submission Form */
+        form {
+            background-color: #0a0a0a;
+            border: 1px dashed #333;
+            padding: 20px;
+        }
+        .form-row {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            background-color: #000;
+            border: 1px solid #222;
+            color: #d1d1d1;
+            font-family: "Courier New", Courier, monospace;
+            padding: 10px;
+            font-size: 0.95rem;
+        }
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #444;
+            color: #fff;
+        }
+        textarea {
+            resize: vertical;
+            height: 100px;
+        }
+        button {
+            background-color: #111;
+            border: 1px solid #333;
+            color: #8fa1b3;
+            font-family: "Courier New", Courier, monospace;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        button:hover {
+            background-color: #1c1c1c;
+            color: #fff;
+            border-color: #555;
+        }
+
+        /* Responsive Layout adjustments */
+        @media (max-width: 650px) {
+            .audio-player-container {
+                position: relative;
+                width: 100%;
+                margin-bottom: 20px;
+            }
+            header {
+                padding-right: 0;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- RE-LOAD Splash Intro Screen -->
+<div id="intro-overlay">
+    <div class="reload-text">[ RE-LOAD ]</div>
+    <button class="enter-btn" onclick="startTheEther()">CONNECT TO THE ETHER</button>
+</div>
+
+<div class="container">
+    <!-- Floating Audio Control Deck -->
+    <div class="audio-player-container">
+        <div class="audio-title">♫ Debussy_Clair_De_Lune.mp3</div>
+        <audio id="ether-audio" controls loop pre-load="auto">
+            <source src="https://soundhelix.com" type="audio/mpeg">
+            Your browser does not support the audio element.
+        </audio>
+    </div>
+
+    <header>
+        <h1>[ Philia ] // Internet BBS Sanctuary</h1>
+        <div class="subtitle">Discussing the Ether, the pain, and the music of Lily Chou-Chou. Anonymous connection.</div>
+    </header>
+
+    <!-- Message Feed with Film Dialogue Scripts -->
+    <div id="bbs-feed">
+        <div class="post">
+            <div class="post-meta">
+                <span class="username">Philia</span>
+                <span>2001/04/14 11:23:04</span>
+            </div>
+            <div class="post-text">Lily Chou-Chou was born on December 8, 1980. The exact moment John Lennon was assassinated. Is it a coincidence, or is she the Ether reincarnated?</div>
+        </div>
+
+        <div class="post">
+            <div class="post-meta">
+                <span class="username">Blue Cat</span>
+                <span>2001/04/14 11:45:12</span>
+            </div>
+            <div class="post-text">When I listen to "Glide," the real world completely fades away. The school, the noise, my room... it all disappears. I can only breathe inside her music. Anyone else feel this?</div>
+        </div>
+
+        <div class="post">
+            <div class="post-meta">
+                <span class="username">Lulu</span>
+                <span>2001/04/14 12:02:55</span>
+            </div>
+            <div class="post-text">The Ether is open to everyone. But not everyone can find it. You have to be bleeding to feel it. Lily's voice heals the scars we cover up every single day.</div>
+        </div>
+
+        <div class="post">
+            <div class="post-meta">
+                <span class="username">Philia</span>
+                <span>2001/04/14 12:30:19</span>
+            </div>
+            <div class="post-text">I am here. Alone in my room. The monitor is the only light. The keyboard is my only voice. Thank you, Blue Cat. Thank you for being in the Ether with me.</div>
+        </div>
+
+        <div class="post">
+            <div class="post-meta">
+                <span class="username">Blue Cat</span>
+                <span>2001/04/14 13:14:40</span>
+            </div>
+            <div class="post-text">"I glide into the wind... I want to be just like the wind." If I could float away into her tracks permanently, I wouldn't hesitate. Real life is just a bad dream. Lily is the true reality.</div>
+        </div>
+    </div>
+
+    <!-- Submit Post Form -->
+    <form id="post-form">
+        <div class="form-row">
+            <label for="handle">Handle / Pseudonym:</label>
+            <input type="text" id="handle" placeholder="Anonymous" required maxlength="20">
+        </div>
+        <div class="form-row">
+            <label for="message">Leave your words into the Ether:</label>
+            <textarea id="message" placeholder="Type a message..." required maxlength="500"></textarea>
+        </div>
+        <button type="submit">Submit to BBS</button>
+    </form>
+</div>
+
+<script>
+    function startTheEther() {
+        const overlay = document.getElementById('intro-overlay');
+        const audio = document.getElementById('ether-audio');
+        overlay.style.opacity = 0;
+        setTimeout(() => { overlay.style.display = 'none'; }, 500);
+        audio.play().catch(error => { console.log(error); });
+    }
+
+    document.getElementById('post-form').addEventListener('submit', function(e) {
